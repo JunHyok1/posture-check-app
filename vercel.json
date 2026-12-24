@@ -1,0 +1,21 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --prefix web --no-audit --no-fund",
+  "buildCommand": "node web/build.cjs",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=()"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}

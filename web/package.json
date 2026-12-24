@@ -1,0 +1,11 @@
+{
+  "name": "posture-check-web",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.17",
+    "esbuild": "0.27.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

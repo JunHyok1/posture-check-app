@@ -1,0 +1,93 @@
+{
+  "sha": "232321450cb8f1090efb30dd70465c6749dc94d6",
+  "tree": [
+    {
+      "path": "LICENSE.ASSETS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+      "size": 6962,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/f3ede1fc3318f8d794e2cb51924186c62f02f71a"
+    },
+    {
+      "path": "src/mpfb/data/3dobjs/base.obj",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+      "size": 1749303,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/d26635e9326e3cca30778fd7b9c00062b03cce09"
+    },
+    {
+      "path": "src/mpfb/data/rigs/standard/rig.mixamo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee3f6979ce43cb066836902b8c4517c5d9fbe61c",
+      "size": 47465,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/ee3f6979ce43cb066836902b8c4517c5d9fbe61c"
+    },
+    {
+      "path": "src/mpfb/data/rigs/standard/weights.mixamo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3818f2623d314bb896731a8c72e676c983984438",
+      "size": 2372203,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/3818f2623d314bb896731a8c72e676c983984438"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/african-male-young.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+      "size": 132860,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/9766ea5744d25cbe5fac564ec5c2a67c2020d78e"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/asian-male-young.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdf5b7e7c91df84ef277e312d9809ee62475f2c4",
+      "size": 130005,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/bdf5b7e7c91df84ef277e312d9809ee62475f2c4"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/caucasian-male-young.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a422546d7026c93e17f04679249f5c7e2d3b7800",
+      "size": 127922,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/a422546d7026c93e17f04679249f5c7e2d3b7800"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f25c95bed371d2e03eec1b43e61d47f8c658c21e",
+      "size": 45597,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/f25c95bed371d2e03eec1b43e61d47f8c658c21e"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/african-male-old.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52f833c2999def4127db26f838e5779f77cbca81",
+      "size": 127252,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/52f833c2999def4127db26f838e5779f77cbca81"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/asian-male-old.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e142a2b4327ff25a6b1b48b99d3e9f7db8de5ee8",
+      "size": 130281,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/e142a2b4327ff25a6b1b48b99d3e9f7db8de5ee8"
+    },
+    {
+      "path": "src/mpfb/data/targets/macrodetails/caucasian-male-old.target.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f14d7c89660d73c12758623634c4d4f9d0160fb2",
+      "size": 112944,
+      "url": "https://api.github.com/repos/makehumancommunity/mpfb2/git/blobs/f14d7c89660d73c12758623634c4d4f9d0160fb2"
+    }
+  ]
+}
