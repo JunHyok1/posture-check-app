@@ -59,7 +59,6 @@ function Fitting({ look, focus }) {
 }
 const categories = [
   ['all', '전체'],
-  ['top', '상의'],
   ['bottom', '하의'],
   ['face', '얼굴'],
 ];
@@ -73,7 +72,7 @@ export function Shop({ wallet, commit, back, camera, sheet, setSheet, notify }) 
   const owns = (i) => wallet.owned.includes(i.id);
   const wearing = (i) => wallet.look[i.slot] === i.id;
   const products = items.filter(
-    (i) => (filter === 'all' || i.slot === filter) && (closet ? owns(i) : i.cost > 0),
+    (i) => i.slot !== 'top' && (filter === 'all' || i.slot === filter) && (closet ? owns(i) : i.cost > 0),
   );
   const selected = choice || products.find((i) => (closet ? wearing(i) : !owns(i))) || products[0];
   const owned = owns(selected),

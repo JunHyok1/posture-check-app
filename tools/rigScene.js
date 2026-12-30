@@ -203,7 +203,9 @@ async function main() {
     }
   const feet = [shadow(0, 0, 0.165, 0.39, 0.23), shadow(0, 0, 0.165, 0.39, 0.23)];
   const { world, articulate, stand } = seatedRig(T, rig, root, feet, { clothed: human });
-  let room;
+  let room,
+    idleStart = null,
+    idleFrame = 0;
   let mode = 'home',
     states = [zero],
     levels = {},
@@ -228,7 +230,7 @@ async function main() {
   const label = $('#hint');
   function choose(angle) {
     wantYaw = yaw + angleDiff(angle, yaw);
-    wantPitch = mode === 'room' ? 0 : 0.055;
+    wantPitch = mode === 'room' ? 0.13 : 0.055;
     dirty = true;
     viewButtons.forEach((b) =>
       b.setAttribute('aria-pressed', String(Math.abs(angleDiff(Number(b.dataset.yaw), angle)) < 0.04)),
@@ -244,23 +246,8 @@ async function main() {
   function reset() {
     clearSelection();
     wantZoom = mode === 'room' ? 3.65 : 1;
-    choose(
-      mode === 'room'
-        ? side
-        : mode === 'compare'
-          ? data.direction === -1
-            ? pi / 2
-            : side
-          : mode === 'exercise'
-            ? move
-              ? 0.72
-              : 0.22
-            : mode === 'future'
-              ? -1.08
-              : mode === 'shop'
-                ? -0.34
-                : side,
-    );
+    // Use the same right-facing profile regardless of the camera used for capture.
+    choose(side);
   }
   function scale(d) {
     wantZoom = clamp(d, 1, mode === 'shop' ? 5.8 : mode === 'room' ? 6 : human ? 4.4 : 2.7);
@@ -285,7 +272,7 @@ async function main() {
     }
 
     reset();
-    yaw = wantYaw + (reduced || human || ['room', 'compare'].includes(mode) ? 0 : 0.28);
+    yaw = wantYaw;
     pitch = wantPitch;
     zoom = wantZoom;
     if (mode === 'home' && !reduced) label.classList.add('intro');
@@ -354,7 +341,8 @@ async function main() {
       : clamp((now - blendStart) / (mode === 'home' ? 540 : mode === 'future' ? 560 : 285), 0, 1);
     const mix = progress * progress * (3 - 2 * progress);
     for (const key in zero) displayed[key] = lerp(from[key], current[key], mix);
-    articulate(displayed, !!data?.tracks, data?.arms, mode === 'room' ? room.keyboard : null);
+    const idle = mode === 'room' && idleStart !== null ? (now - idleStart) / 1000 : null;
+    articulate(displayed, !!data?.tracks, data?.arms, mode === 'room' ? room.keyboard : null, idle);
     const heat = (name) => lerp(levels[name]?.[k] || 0, levels[name]?.[next] || 0, f);
     strength.value.set(lerp(startHeat.x, heat('neck'), mix), lerp(startHeat.y, heat('back'), mix));
     if (mode === 'future') {
@@ -516,6 +504,10 @@ async function main() {
     return states.length - 1;
   }
   function handle(d) {
+    if (typeof d.idle === 'boolean' && mode === 'room') {
+      idleStart = d.idle && !reduced ? clock() : null;
+      dirty = true;
+    }
     if (d.outfit) {
       outfit.value.fromArray(d.outfit);
       dirty = true;
@@ -553,7 +545,7 @@ async function main() {
     if (mode === 'shop' && d.preview) {
       shopFocus = d.preview;
       scale(shopFocus === 'face' ? 5.1 : shopFocus === 'bottom' ? 1.57 : 1.72);
-      choose(shopFocus === 'face' ? -0.12 : -0.34);
+      choose(side);
     }
     if (d.future?.pose && d.future.base) {
       mode = 'future';
@@ -706,6 +698,10 @@ async function main() {
       yaw = smooth(yaw, wantYaw);
       pitch = smooth(pitch, wantPitch);
       zoom = smooth(zoom, wantZoom);
+      dirty = true;
+    }
+    if (mode === 'room' && idleStart !== null && !document.hidden && now - idleFrame >= 40) {
+      idleFrame = now;
       dirty = true;
     }
     if (dirty && data) {

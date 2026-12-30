@@ -63,13 +63,59 @@ export function makeRoom(scene) {
   box(desk, 0x9bc4ec, 0, 1.129, 0.969, 0.593, 0.342, 0.016);
   box(desk, 0xdfedff, 0, 1.154, 0.958, 0.465, 0.23, 0.01);
   for (let i = 0; i < 3; i++) box(desk, 0x83a8db, -0.05, 1.2 - i * 0.054, 0.95, 0.28, 0.016, 0.006);
-  box(desk, cream, 0, 0.797, 0.72, 0.425, 0.025, 0.145);
-  for (let i = 0; i < 4; i++) box(desk, 0xa7b3c0, 0, 0.812, 0.67 + 0.03 * i, 0.384, 0.003, 0.012, 0);
-  box(desk, 0xf08a57, -0.51, 0.79, 1.035, 0.265, 0.027, 0.296).rotation.y = 0.12;
-  round(desk, cream, -0.51, 0.883, 1.04, 0.068, 0.146, 0.056);
-  round(desk, 0x835632, -0.51, 0.957, 1.04, 0.057, 0.004);
-  obj(desk, new T.TorusGeometry(0.047, 0.012, 8, 20), cream, -0.572, 0.882, 1.04);
-  // The desk holds the only plant.
+  const deskTop = 0.733 + 0.085 / 2;
+  const baseHeight = 0.025, keyHeight = 0.007;
+  const keyTop = deskTop + baseHeight + keyHeight;
+  box(desk, cream, 0, deskTop + baseHeight / 2, 0.72, 0.425, baseHeight, 0.145, 0.006);
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 13; j++) {
+      if (i === 0 && j > 3 && j < 9) continue;
+      box(
+        desk,
+        i === 0 && j === 3 ? 0x91a9bc : 0xbac7d2,
+        i === 0 && j === 3 ? 0 : (j - 6) * 0.031,
+        keyTop - keyHeight / 2,
+        0.675 + i * 0.03,
+        i === 0 && j === 3 ? 0.184 : 0.028,
+        keyHeight,
+        0.024,
+        0.003,
+      );
+    }
+  // An open ceramic wall leaves space above the coffee.
+  const cup = new T.Group();
+  desk.add(cup);
+  cup.position.set(0.3, deskTop, 0.873);
+  const profile = [
+    [0.041, 0],
+    [0.049, 0.004],
+    [0.054, 0.107],
+    [0.053, 0.111],
+    [0.048, 0.111],
+    [0.047, 0.107],
+    [0.043, 0.01],
+  ];
+  obj(
+    cup,
+    new T.LatheGeometry(
+      profile.map(([r, y]) => new T.Vector2(r, y)),
+      40,
+    ),
+    cream,
+    0,
+    0,
+    0,
+  );
+  round(cup, 0x704432, 0, 0.036, 0, 0.046, 0.072);
+  // Only the two ends of the handle enter the outer ceramic wall.
+  const handle = new T.CubicBezierCurve3(
+    new T.Vector3(0.051, 0.089, 0),
+    new T.Vector3(0.114, 0.096, 0),
+    new T.Vector3(0.103, 0.031, 0),
+    new T.Vector3(0.048, 0.026, 0),
+  );
+  obj(cup, new T.TubeGeometry(handle, 32, 0.007, 12, false), cream, 0, 0, 0);
+  cup.rotation.y = Math.PI / 2;
   function plant(g, x, y, z, s) {
     round(g, 0xe48652, x, y + s * 0.14, z, s * 0.19, s * 0.28, s * 0.144);
     round(g, 0xffaf72, x, y + s * 0.274, z, s * 0.211, s * 0.057);
@@ -88,14 +134,31 @@ export function makeRoom(scene) {
       leaf.rotation.set(Math.cos(a) * 0.57, a * 0.12, -Math.sin(a) * 0.66);
     }
   }
-  plant(desk, 0.53, 0.78, 0.835, 0.39);
+
   const cabinet = new T.Group();
   group.add(cabinet);
-  box(cabinet, wood, 0.94, 0.345, -1.2, 0.91, 0.68, 0.5, 0.045);
+  cabinet.position.set(0.16, 0, -1.24);
+  box(cabinet, wood, 0, 0.345, 0, 0.91, 0.68, 0.5, 0.045);
   for (const y of [0.209, 0.503]) {
-    box(cabinet, maple, 0.94, y, -0.944, 0.825, 0.262, 0.045);
-    round(cabinet, 0x995d3b, 0.94, y, -0.907, 0.035, 0.047).rotation.x = Math.PI / 2;
+    box(cabinet, maple, 0, y, 0.256, 0.825, 0.262, 0.045);
+    round(cabinet, 0x995d3b, 0, y, 0.293, 0.035, 0.047).rotation.x = Math.PI / 2;
   }
+  plant(cabinet, -0.07, 0.686, 0.01, 0.49);
+  // Cut away the near wall and furniture when orbiting behind them.
+  const wall = new T.Group();
+  group.add(wall);
+  box(wall, 0xd7e9e6, 1.59, 1.24, 0, 0.055, 2.48, 3.2, 0);
+  for (let i = -15; i <= 15; i++) box(wall, 0xc9dfdc, 1.56, 1.29, i * 0.1, 0.006, 2.36, 0.016, 0);
+  box(wall, cream, 1.54, 0.062, 0, 0.07, 0.124, 3.2);
+  const closet = new T.Group();
+  wall.add(closet);
+  closet.position.set(1.26, 0, -0.53);
+  box(closet, wood, 0, 0.94, 0, 0.52, 1.82, 0.76, 0.035);
+  for (const sign of [-1, 1]) {
+    box(closet, maple, -0.265, 0.95, sign * 0.184, 0.045, 1.72, 0.356, 0.018);
+    box(closet, 0x925432, -0.307, 0.95, sign * 0.049, 0.042, 0.215, 0.024, 0.012);
+  }
+  box(closet, maple, 0, 1.86, 0, 0.56, 0.055, 0.8);
   // A longer cushion supports the thighs. Leave room for both heels between the front legs.
   box(group, 0xaa6e43, 0, 0.395, 0.099, 0.47, 0.068, 0.447, 0.031);
   box(group, 0xe9a054, 0, 0.433, 0.099, 0.46, 0.048, 0.44, 0.023);
@@ -110,9 +173,10 @@ export function makeRoom(scene) {
   box(rest, 0xe9a054, 0, 0.391, 0.023, 0.396, 0.232, 0.034, 0.017);
   return {
     group,
-    keyboard: { y: desk.position.y + 0.814, z: desk.position.z + 0.72 },
+    keyboard: { y: desk.position.y + keyTop, z: desk.position.z + 0.72 },
     orient(yaw, lean) {
-      cabinet.visible = Math.cos(yaw) > 0.055;
+      wall.visible = Math.sin(yaw) < -0.02;
+      cabinet.visible = Math.cos(yaw) > -0.15 && Math.sin(yaw) < 0.65;
       rest.rotation.x = Math.min(0, lean) * 0.76 - 0.036;
     },
   };

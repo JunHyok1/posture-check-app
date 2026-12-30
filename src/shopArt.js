@@ -1,13 +1,8 @@
 export const shopArt = {
-  league: require('../assets/shop/league.png'),
-  forest: require('../assets/shop/forest.png'),
-  dusk: require('../assets/shop/dusk.png'),
   track: require('../assets/shop/track.png'),
   tiger: require('../assets/shop/tiger.png'),
-  rush: require('../assets/shop/rush.png'),
   field: require('../assets/shop/field.png'),
   fox: require('../assets/shop/fox.png'),
-  lilac: require('../assets/shop/lilac.png'),
   denim: require('../assets/shop/denim.png'),
   neon: require('../assets/shop/neon.png'),
   sky: require('../assets/shop/sky.png'),

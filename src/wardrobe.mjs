@@ -1,14 +1,9 @@
 // Variant numbers select surface colors and patterns, never a mesh or rig.
 export const items = [
-  ['league', 'top', 1, '블루 리그', 60],
-  ['forest', 'top', 2, '포레스트', 80],
-  ['dusk', 'top', 3, '선셋 클럽', 120],
   ['track', 'bottom', 1, '트랙 팬츠', 60],
   ['tiger', 'face', 1, '호랑이', 100],
-  ['rush', 'top', 4, '레이싱', 90],
   ['field', 'bottom', 2, '카모 팬츠', 100],
   ['fox', 'face', 2, '여우 가면', 140],
-  ['lilac', 'top', 5, '라일락', 80],
   ['denim', 'bottom', 3, '워시드 진', 70],
   ['neon', 'face', 3, '네온 마스크', 160],
   ['sky', 'top', 0, '기본 상체', 0],

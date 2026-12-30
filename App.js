@@ -13,11 +13,12 @@ import { LiveCamera } from './src/LiveCamera';
 import { Analyze } from './src/Analysis';
 import { Goal } from './src/Goal';
 import { suggested, goalText } from './src/tracking.mjs';
+import { HistoryChart } from './src/HistoryChart';
 import { Studio, Review } from './src/Studio';
 import DeviceBar from './src/DeviceBar';
 import { baseLook, walletFrom, reward } from './src/wardrobe.mjs';
 import { initial, recordTimestamp } from './src/model.mjs';
-import { persist, discard, removeMedia } from './src/media';
+import { discard } from './src/media';
 import { previewSession, startPage, profileKey as key } from './src/accounts.mjs';
 import { Login, PersonalInfo, AccountCard } from './src/AccountScreens';
 const auth = previewSession(AsyncStorage);
@@ -148,7 +149,7 @@ function Workspace({ provider, logout, signup }) {
     setPage('detail');
   }
   function back() {
-    if (busy.current || saving.current) return;
+    if (busy.current) return;
     if (showExit) return setShowExit(false);
     if (page === 'onboard' || page === 'storageError') return logout();
     if (page === 'editProfile') return tab('profile');
@@ -170,21 +171,10 @@ function Workspace({ provider, logout, signup }) {
     const t = setTimeout(() => setNotice(''), 3000);
     return () => clearTimeout(t);
   }, [notice]);
-  const saving = useRef(false);
   async function save() {
-    if (saving.current || busy.current) return;
-    saving.current = true;
-    const id = selected.created;
-    try {
-      await persist(id, clip.media);
-      const ok = await commit({ records: [selected, ...records] }, () => tab('home'));
-      if (!ok) await removeMedia([id]);
-    } catch {
-      setShowExit(false);
-      setNotice('영상을 저장하지 못했어요. 저장 공간을 확인해 주세요.');
-    } finally {
-      saving.current = false;
-    }
+    if (busy.current) return;
+    const ok = await commit({ records: [selected, ...records] }, () => tab('home'));
+    if (!ok) setShowExit(false);
   }
   const nav = {
     tab: page,
@@ -265,63 +255,58 @@ function Workspace({ provider, logout, signup }) {
                 ),
               );
               if (earned) await commit({ wallet: earned.wallet });
-              setSelected({ ...record, video: true, mirror: clip.mirror });
-              setClip({ media: clip.media });
+              setSelected(record);
+              discard(clip.media);
+              setClip(null);
               setPage('result');
             }}
           />
         );
       case 'result':
-        return (
-          <Review
-            look={look}
-            record={selected}
-            media={clip.media}
-            save={save}
-            retry={() => tab('camera')}
-            back={back}
-          />
-        );
+        return <Review look={look} record={selected} save={save} retry={() => tab('camera')} back={back} />;
       case 'records':
         return (
           <Page {...nav} title="기록" top gap={14}>
             {records.length ? (
-              <View style={[card, { paddingVertical: 4 }]}>
-                {records.map((r, i) => {
-                  const { date, time } = recordTimestamp(r.created);
-                  const scored = !r.reference && Number.isFinite(r.score);
-                  return (
-                    <Row
-                      key={r.created}
-                      border={i > 0}
-                      height={88}
-                      leading={
-                        scored ? (
-                          <Type
-                            kind="display"
-                            tone="primary"
-                            style={{ minWidth: 88, fontSize: 30, lineHeight: 42 }}
-                          >
-                            {r.score}
-                            <Type tone="primary">점</Type>
-                          </Type>
-                        ) : (
-                          <Type kind="small" tone="sub" style={{ minWidth: 88 }}>
-                            {r.reference ? '기준 자세' : '비교 구간 부족'}
-                          </Type>
-                        )
-                      }
-                      title={date}
-                      note={time}
-                      onPress={() => detail(r)}
-                    />
-                  );
-                })}
-              </View>
+              <>
+                <HistoryChart records={records} open={detail} />
+                <View style={[card, { paddingVertical: 4 }]}>
+                  {records.map((r, i) => {
+                    const { date, time } = recordTimestamp(r.created);
+                    const scored = !r.reference && Number.isFinite(r.score);
+                    return (
+                      <Row
+                        key={r.created}
+                        border={i > 0}
+                        height={88}
+                        leading={
+                          scored ? (
+                            <Type
+                              kind="display"
+                              tone="primary"
+                              style={{ minWidth: 88, fontSize: 30, lineHeight: 42 }}
+                            >
+                              {r.score}
+                              <Type tone="primary">점</Type>
+                            </Type>
+                          ) : (
+                            <Type kind="small" tone="sub" style={{ minWidth: 88 }}>
+                              {r.reference ? '기준 자세' : '비교 구간 부족'}
+                            </Type>
+                          )
+                        }
+                        title={date}
+                        note={time}
+                        onPress={() => detail(r)}
+                      />
+                    );
+                  })}
+                </View>
+              </>
             ) : (
               <View style={[card, { gap: 6 }]}>
                 <Type>아직 저장된 기록이 없어요</Type>
-                <Note kind="caption">촬영한 영상과 3D 결과를 저장하면 여기에서 볼 수 있어요.</Note>
+                <Note kind="caption">3D 자세와 분석 결과를 저장하면 여기에서 볼 수 있어요.</Note>
               </View>
             )}
           </Page>
@@ -351,7 +336,7 @@ function Workspace({ provider, logout, signup }) {
         <Sheet
           dismiss={() => setShowExit(false)}
           title="결과를 저장할까요?"
-          note="저장하지 않으면 이번 촬영 영상도 사라져요."
+          note="저장하지 않으면 이번 분석 결과가 사라져요."
         >
           <Button onPress={save}>저장</Button>
           <Button variant="text" onPress={() => tab('home')}>

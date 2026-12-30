@@ -8,7 +8,7 @@ test('a new or migrated wardrobe starts with three basics and one entry purchase
   assert.equal(new Set(items.map((i) => i.id)).size, items.length);
   assert.deepEqual(variants(wallet.look), [0, 0, 0]);
   assert.equal(rates.check * 3, wallet.coins);
-  assert.deepEqual(walletFrom({ ...wallet, look: { top: 'league', face: 'navy' } }), wallet);
+  assert.deepEqual(walletFrom({ ...wallet, look: { top: 'track', bottom: 'track', face: 'navy' } }), wallet);
 });
 test('each successful analysis pays once, with a strict gain over the most recent saved score', () => {
   const start = walletFrom();
@@ -26,16 +26,16 @@ test('each successful analysis pays once, with a strict gain over the most recen
 });
 test('only purchases debit coins and a saved look survives a restart without record history', () => {
   const start = walletFrom();
-  assert.equal(wear(start, 'league'), null);
+  assert.equal(wear(start, 'track'), null);
   assert.equal(wear(start, 'neon', true), null);
   assert.equal(wear(start, 'unknown', true), null);
-  const bought = wear(start, 'league', true);
+  const bought = wear(start, 'track', true);
   assert.equal(start.coins, 60);
   assert.equal(bought.coins, 0);
-  const basic = wear(bought, 'sky');
+  const basic = wear(bought, 'navy');
   assert.deepEqual(walletFrom(JSON.parse(JSON.stringify(basic))), basic);
-  assert.deepEqual(wear(basic, 'league'), bought);
-  assert.deepEqual(wear(bought, 'league', true), bought);
+  assert.deepEqual(wear(basic, 'track'), bought);
+  assert.deepEqual(wear(bought, 'track', true), bought);
 });
 test('every item changes exclusively the material index of its slot', () => {
   const wallet = walletFrom({ coins: 10000 });

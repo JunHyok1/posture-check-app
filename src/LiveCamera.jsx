@@ -171,7 +171,7 @@ export function LiveCamera({ back, done }) {
           {progress?.frame ? '촬영이 끝났어요. 잠시만 기다려 주세요.' : '옆모습을 유지해 주세요.'}
         </Note>
       ) : !error ? (
-        <Note kind="caption">골반까지 보이면 상체도 비교해요. 30초 영상은 저장할 때만 기기에 남아요.</Note>
+        <Note kind="caption">골반까지 보이면 상체도 비교해요. 촬영 영상은 분석 후 저장하지 않아요.</Note>
       ) : null}
     </Page>
   );

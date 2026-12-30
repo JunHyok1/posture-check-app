@@ -201,3 +201,13 @@ export function measured(points, created, goal, method) {
     ...match,
   };
 }
+
+export function secondScores(series) {
+  if (!Array.isArray(series) || !series.length) return [];
+  return Array.from({ length: duration }, (_, i) => {
+    const part = series
+      .slice(Math.round((i * series.length) / duration), Math.round(((i + 1) * series.length) / duration))
+      .filter(Number.isFinite);
+    return part.length ? Math.round(100 * clamp(part.reduce((a, b) => a + b, 0) / part.length, 0, 1)) : null;
+  });
+}

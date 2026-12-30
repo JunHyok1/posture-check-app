@@ -32,7 +32,11 @@ function seatedRig(T, rig, root, feet, { clothed = false, animateLegs = false } 
   }
 
   // Tracking changes only bone rotations. All rest lengths and bilateral anchors stay fixed.
-  function articulate(state, tracked = false, arms = [], keyboard = null) {
+  function articulate(state, tracked = false, arms = [], keyboard = null, idle = null) {
+    // Only the idle room passes an elapsed time. Leave recorded arms untouched.
+    const phase = idle == null ? 0 : idle % 17;
+    const scratch = T.MathUtils.smoothstep(phase, 7, 7.9) * (1 - T.MathUtils.smoothstep(phase, 9.4, 10.3));
+    const rub = Math.sin((phase - 7.9) * Math.PI * 4);
     const { lean, drop, shoulder, tilt, knee, turn, lift, roll, nod = 0 } = state;
     // Only the offline demo clip animates the pelvis. In playback its share of
     // the torso angle belongs to the lumbar spine, keeping both hip sockets fixed.
@@ -72,15 +76,18 @@ function seatedRig(T, rig, root, feet, { clothed = false, animateLegs = false } 
       const ft = world(ankle);
       feet?.[i].position.set(ft.x, keyboard ? 0.021 : 0.002, ft.z + 0.062);
       const sh = world(arm);
+      const reachHead = i === 1 ? scratch : 0;
+      const beat = (idle ?? 0) * 6 + (i * Math.PI) / 2;
+      const tap = idle == null ? 0 : (1 - scratch) * Math.sin(beat) ** 4;
       // As the shoulder moves forward, shorten the reach to keep the elbow clear of the desk edge.
       const reach = keyboard ? keyboard.z - 0.102 - clamp((sh.z - 0.075) * 0.22, 0, 0.037) : 0;
       const wrist = keyboard
-        ? V(sign * 0.125, keyboard.y + 0.061, Math.min(reach, keyboard.z - 0.118))
+        ? V(sign * 0.115, keyboard.y + 0.053 + 0.009 * tap, Math.min(reach, keyboard.z - 0.118))
         : V(sign * 0.139, kn.y + (clothed ? 0.152 : 0.148), kn.z - 0.175);
       const L1 = rest[elbow].length(),
         L2 = rest[hand].length();
       const side = prefix.toLowerCase();
-      if (arms.includes(side)) {
+      if (idle == null && arms.includes(side)) {
         const a = state[side + 'Arm'],
           f = state[side + 'Fore'];
         // Convert observed segment directions to a wrist target on the fixed-length rig.
@@ -92,11 +99,16 @@ function seatedRig(T, rig, root, feet, { clothed = false, animateLegs = false } 
           wrist.z = clamp(wrist.z, keyboard.z - 0.144, reach);
         }
       }
+      if (reachHead) {
+        const temple = world('Head').add(V(-0.139, 0.004 + 0.013 * rub, 0.066));
+        wrist.lerp(temple, reachHead);
+        wrist.x -= 0.145 * Math.sin(Math.PI * reachHead);
+      }
       const line = wrist.clone().sub(sh),
         len = clamp(line.length(), 0.06, L1 + L2 - 0.001);
       line.normalize();
       const along = (len * len + L1 * L1 - L2 * L2) / (2 * len);
-      const bend = V(sign * 0.28, -0.42, -1);
+      const bend = V(sign * (0.28 + reachHead), -0.42, -1 + 1.28 * reachHead);
       bend.addScaledVector(line, -line.dot(bend)).normalize();
       const hum = line
         .clone()
@@ -110,11 +122,28 @@ function seatedRig(T, rig, root, feet, { clothed = false, animateLegs = false } 
         const normal = u.clone().cross(v).normalize();
         return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(u, normal.clone().cross(u), normal));
       };
-      const newDir = V(-sign * (keyboard ? 0.18 : 0.095), keyboard ? -0.078 : -0.14, 1).normalize();
+      const newDir = V(-sign * (keyboard ? 0.18 : 0.095), keyboard ? -0.065 + 0.034 * tap : -0.14, 1)
+        .lerp(V(0.13, 1, -0.36), reachHead)
+        .normalize();
       globalRotation(
         hand,
-        frame(newDir, V(sign, keyboard ? -0.198 : -0.26, 0)).multiply(frame(mid, across).invert()),
+        frame(newDir, V(sign, keyboard ? -0.035 : -0.26, 0).lerp(V(0, 0, 1), reachHead)).multiply(
+          frame(mid, across).invert(),
+        ),
       );
+      if (keyboard) {
+        // Curl around the palm's lateral axis so the two hands mirror each other.
+        const axis = across.clone().normalize();
+        for (const [j, name] of ['Index', 'Middle', 'Ring', 'Pinky'].entries()) {
+          const finger = rig[hand + name + '1'];
+          if (!finger) continue;
+          const press = idle == null ? 0 : (1 - scratch) * Math.max(0, Math.cos(beat + j * 1.57)) ** 6;
+          finger.quaternion.setFromAxisAngle(
+            axis,
+            sign * (0.06 + 0.14 * press + reachHead * (0.14 + 0.07 * rub)),
+          );
+        }
+      }
     }
     root.updateMatrixWorld(true);
   }
