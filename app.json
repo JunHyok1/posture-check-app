@@ -2,11 +2,13 @@
   "expo": {
     "name": "자세 체크",
     "slug": "posture-check",
+    "scheme": "posturecheck",
     "version": "1.0.0",
     "userInterfaceStyle": "light",
     "orientation": "portrait",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.junhlim.posturecheck"
     },
     "android": {
       "package": "com.junhlim.posturecheck",
@@ -26,7 +28,11 @@
           "recordAudioAndroid": false
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-web-browser",
+        { "experimentalLauncherActivity": false }
+      ]
     ]
   }
 }
